@@ -1,0 +1,98 @@
+--// Player Block GUI (Mobile-Friendly)
+
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+
+-- Wait until Roblox CoreGui is ready so SetCore won't fail
+repeat task.wait() until pcall(function()
+    return StarterGui:GetCore("PromptBlockPlayerEnabled")
+end)
+
+-- Create ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.ResetOnSpawn = false
+gui.Parent = game:GetService("CoreGui")
+
+-- Main frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 250, 0, 300)
+frame.Position = UDim2.new(0.5, -125, 0.5, -150)
+frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+-- UI corner
+Instance.new("UICorner", frame)
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 35)
+title.BackgroundTransparency = 1
+title.Text = "Player Block Menu"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.Parent = frame
+
+-- Scrolling list
+local list = Instance.new("ScrollingFrame")
+list.Size = UDim2.new(1, -10, 1, -45)
+list.Position = UDim2.new(0, 5, 0, 40)
+list.CanvasSize = UDim2.new(0, 0, 0, 0)
+list.ScrollBarThickness = 5
+list.BackgroundTransparency = 1
+list.Parent = frame
+
+local layout = Instance.new("UIListLayout", list)
+layout.Padding = UDim.new(0, 6)
+
+-- Block function
+local function BlockPlayer(plr)
+    if plr then
+        pcall(function()
+            StarterGui:SetCore("PromptBlockPlayer", plr)
+        end)
+    end
+end
+
+-- Function to make buttons for each player
+local function AddPlayerButton(plr)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -10, 0, 35)
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.Text = "Block: " .. plr.Name
+    btn.Font = Enum.Font.Gotham
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.TextSize = 16
+    btn.Parent = list
+
+    Instance.new("UICorner", btn)
+
+    btn.MouseButton1Click:Connect(function()
+        BlockPlayer(plr)
+    end)
+end
+
+-- Fill list with current players
+for _, p in ipairs(Players:GetPlayers()) do
+    if p ~= Players.LocalPlayer then
+        AddPlayerButton(p)
+    end
+end
+
+-- Update when players join
+Players.PlayerAdded:Connect(function(p)
+    if p ~= Players.LocalPlayer then
+        AddPlayerButton(p)
+    end
+end)
+
+-- Refresh when players leave
+Players.PlayerRemoving:Connect(function(p)
+    for _, child in ipairs(list:GetChildren()) do
+        if child:IsA("TextButton") and child.Text == ("Block: " .. p.Name) then
+            child:Destroy()
+        end
+    end
+end)
